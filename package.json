@@ -1,0 +1,11 @@
+{
+  "name": "bingofriends",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bingo en vivo entre amigos: salas por link, sin registro, P2P con PeerJS y todo guardado en localStorage.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve . -l 4173",
+    "test": "node --test"
+  }
+}

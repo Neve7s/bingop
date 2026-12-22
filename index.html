@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BingoFriends · Bingo en vivo entre amigos</title>
+  <meta name="description" content="Crea una sala de bingo, comparte el link y juega en vivo con tus amigos. Sin registro: todo se guarda en tu navegador.">
+  <meta name="theme-color" content="#080c16">
+  <meta property="og:title" content="BingoFriends · Bingo en vivo entre amigos">
+  <meta property="og:description" content="Crea una sala, comparte el link y canta bingo con tus amigos. Sin registro.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='30'%20fill='%23ffd23f'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='17'%20fill='%23080c16'/%3E%3Ctext%20x='32'%20y='39'%20font-family='Arial,sans-serif'%20font-size='17'%20font-weight='700'%20fill='%23ffd23f'%20text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="BingoFriends, inicio">
+      <span class="brand-ball" aria-hidden="true">B</span>
+      <span class="brand-name">BingoFriends</span>
+    </a>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sonido activado" title="Activar o desactivar sonido">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section id="screen-home" class="screen is-active" aria-labelledby="homeTitle">
+      <div class="hero">
+        <div class="hero-balls" aria-hidden="true">
+          <span class="floating-ball fb-1">7</span>
+          <span class="floating-ball fb-2">42</span>
+          <span class="floating-ball fb-3">81</span>
+          <span class="floating-ball fb-4">23</span>
+        </div>
+        <p class="eyebrow">Bingo en vivo para tus amigos</p>
+        <h1 id="homeTitle">Crea tu sala y que rueden las bolas.</h1>
+        <p class="lede">Sin registro. Todo se guarda en tu navegador. Comparte el link y jueguen desde cualquier dispositivo.</p>
+      </div>
+
+      <div class="home-grid">
+        <form class="panel" id="createForm" autocomplete="off">
+          <h2 class="panel-title">Crear sala</h2>
+          <label class="field">
+            <span>Tu nombre</span>
+            <input id="createName" name="name" maxlength="18" placeholder="Ej. Lucía" autocomplete="nickname" required>
+          </label>
+          <fieldset class="field">
+            <legend>Cartillas por jugador</legend>
+            <div class="segmented" id="cardsSegmented" role="radiogroup" aria-label="Cartillas por jugador">
+              <label><input type="radio" name="cards" value="1"><span>1</span></label>
+              <label><input type="radio" name="cards" value="2" checked><span>2</span></label>
+              <label><input type="radio" name="cards" value="3"><span>3</span></label>
+              <label><input type="radio" name="cards" value="4"><span>4</span></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span>Ritmo del sorteo</span>
+            <select id="createSpeed">
+              <option value="2">Rápido · cada 2 s</option>
+              <option value="3" selected>Normal · cada 3 s</option>
+              <option value="5">Tranquilo · cada 5 s</option>
+            </select>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">Crear sala</button>
+        </form>
+
+        <form class="panel" id="joinForm" autocomplete="off">
+          <h2 class="panel-title">Unirse a sala</h2>
+          <label class="field">
+            <span>Tu nombre</span>
+            <input id="joinName" maxlength="18" placeholder="Ej. Diego" autocomplete="nickname">
+          </label>
+          <label class="field">
+            <span>Código de sala</span>
+            <input id="joinCode" class="code-input" maxlength="6" placeholder="ABC12" autocapitalize="characters" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="btn btn-secondary btn-block" type="submit">Entrar a la sala</button>
+          <p class="hint" id="joinHint">¿Te invitaron? Abre su link y el código se llena solo.</p>
+        </form>
+      </div>
+
+      <section class="recent" id="recentSection" hidden>
+        <h2 class="section-title">Tus salas recientes</h2>
+        <ul id="recentList" class="recent-list"></ul>
+      </section>
+
+      <p class="home-foot">Sin cuentas ni servidores de datos · Tus salas viven en tu navegador</p>
+    </section>
+
+    <!-- ============ LOBBY ============ -->
+    <section id="screen-lobby" class="screen" aria-labelledby="lobbyTitle">
+      <div class="room-head">
+        <div>
+          <p class="eyebrow">Sala</p>
+          <h1 class="room-code" id="lobbyTitle">#<span id="lobbyCode">-----</span></h1>
+        </div>
+        <div class="conn-badge" id="lobbyConn" data-state="connecting">
+          <span class="dot" aria-hidden="true"></span><span class="conn-text">Conectando…</span>
+        </div>
+      </div>
+
+      <div class="invite panel">
+        <div class="invite-row">
+          <input id="inviteUrl" readonly aria-label="Link de invitación">
+          <button class="btn btn-small" id="copyInvite" type="button">Copiar link</button>
+        </div>
+        <div class="invite-actions">
+          <a class="btn btn-small btn-ghost" id="shareWhatsapp" target="_blank" rel="noopener" href="https://wa.me/">Compartir por WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Jugadores <span class="count" id="lobbyPlayerCount">0</span></h2>
+          </div>
+          <ul class="players" id="lobbyPlayers"></ul>
+          <p class="hint" id="lobbyHint">Comparte el link para que se unan.</p>
+        </div>
+
+        <div class="panel" id="lobbySettings">
+          <h2 class="panel-title">Ajustes de partida</h2>
+          <div id="hostSettings">
+            <div class="setting-row">
+              <span class="setting-label" id="lobbyCardsLabel">Cartillas por jugador</span>
+              <div class="segmented small" id="lobbyCardsSeg" role="radiogroup" aria-labelledby="lobbyCardsLabel">
+                <label><input type="radio" name="lobbyCards" value="1"><span>1</span></label>
+                <label><input type="radio" name="lobbyCards" value="2"><span>2</span></label>
+                <label><input type="radio" name="lobbyCards" value="3"><span>3</span></label>
+                <label><input type="radio" name="lobbyCards" value="4"><span>4</span></label>
+              </div>
+            </div>
+            <label class="field">
+              <span>Ritmo del sorteo</span>
+              <select id="lobbySpeed">
+                <option value="2">Rápido · cada 2 s</option>
+                <option value="3">Normal · cada 3 s</option>
+                <option value="5">Tranquilo · cada 5 s</option>
+              </select>
+            </label>
+          </div>
+          <div id="guestSettings" hidden>
+            <dl class="readout">
+              <div><dt>Cartillas por jugador</dt><dd id="guestCards">2</dd></div>
+              <div><dt>Ritmo del sorteo</dt><dd id="guestSpeed">3 s</dd></div>
+            </dl>
+          </div>
+          <button class="btn btn-primary btn-block" id="startBtn" type="button">Iniciar partida</button>
+          <button class="btn btn-ghost btn-block" id="leaveLobby" type="button">Salir de la sala</button>
+        </div>
+      </div>
+
+      <div class="panel my-cards-panel">
+        <h2 class="panel-title">Tus cartillas</h2>
+        <div class="cards" id="lobbyCards"></div>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="screen-game" class="screen" aria-labelledby="gameTitle">
+      <h1 id="gameTitle" class="visually-hidden">Partida de bingo en curso</h1>
+
+      <div class="room-head compact">
+        <div>
+          <p class="eyebrow">Sala</p>
+          <h2 class="room-code">#<span id="gameCode">-----</span></h2>
+        </div>
+        <div class="game-meta">
+          <span class="pill" id="gamePlayersPill">0 en línea</span>
+          <div class="conn-badge" id="gameConn" data-state="connecting">
+            <span class="dot" aria-hidden="true"></span><span class="conn-text">Conectando…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-grid">
+        <div class="panel draw-panel">
+          <div class="urn-stage">
+            <div class="urn" id="urn" aria-hidden="true">
+              <div class="urn-globe"></div>
+              <div class="urn-neck"></div>
+              <div class="urn-stand"></div>
+            </div>
+            <div class="drawn-wrap">
+              <div class="ball ball-xl" id="currentBall" data-group="0" aria-hidden="true">--</div>
+              <p class="draw-status" id="drawStatus" aria-live="polite" aria-atomic="true">Esperando el primer número…</p>
+            </div>
+          </div>
+
+          <div class="history">
+            <div class="history-head">
+              <h2 class="panel-title">Salidas</h2>
+              <span class="pill" id="ballsLeftPill">90 restantes</span>
+            </div>
+            <div class="history-strip" id="historyStrip"></div>
+            <details class="board-details" id="boardDetails">
+              <summary>Ver tablero completo (0 de 90)</summary>
+              <div class="board" id="fullBoard"></div>
+            </details>
+          </div>
+
+          <div class="host-controls" id="hostControls" hidden>
+            <button class="btn btn-small" id="pauseBtn" type="button">Pausar</button>
+            <button class="btn btn-small btn-danger" id="stopBtn" type="button">Terminar partida</button>
+          </div>
+          <p class="hint" id="guestWaitHint" hidden>El anfitrión controla el sorteo.</p>
+          <button class="btn btn-small btn-ghost" id="leaveGame" type="button">Salir de la sala</button>
+        </div>
+
+        <div class="panel my-cards-panel">
+          <h2 class="panel-title">Tus cartillas</h2>
+          <div class="cards" id="gameCards"></div>
+        </div>
+
+        <div class="panel players-panel">
+          <h2 class="panel-title">Jugadores</h2>
+          <ul class="players compact" id="gamePlayers"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="overlay" id="reconnectOverlay" hidden>
+    <div class="overlay-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 id="reconnectTitle">Conectando…</h2>
+      <p class="hint" id="reconnectText">Buscando la sala.</p>
+      <button class="btn btn-ghost" id="reconnectLeave" type="button">Salir</button>
+    </div>
+  </div>
+
+  <div class="overlay win" id="winOverlay" hidden>
+    <div class="overlay-card win-card">
+      <p class="eyebrow" id="winEyebrow">¡Bingo!</p>
+      <h2 id="winTitle">Ganó alguien</h2>
+      <div class="win-card-preview" id="winCardPreview"></div>
+      <div class="win-actions" id="winActions"></div>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+  <noscript>
+    <p class="noscript">BingoFriends necesita JavaScript para funcionar.</p>
+  </noscript>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
